@@ -7,12 +7,7 @@ RSpec.describe FundLoad::PrimeIdRegistry do
 
   describe '#blocked?' do
     it 'blocks prime attempts whose amount exceeds the threshold' do
-      attempt = FundLoad::LoadAttempt.new(
-        id: '2',
-        customer_id: '1',
-        load_amount: '$10000.00',
-        time: '2000-01-04T00:00:00Z'
-      )
+      attempt = build_attempt(id: 2, amount: 10_000, timestamp: '2000-01-04T00:00:00Z')
 
       expect(registry).to be_blocked(attempt)
     end
