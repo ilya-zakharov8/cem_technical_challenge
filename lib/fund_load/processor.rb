@@ -5,15 +5,16 @@ require 'json'
 module FundLoad
   # Streams the input and writes adjudication results as JSON lines.
   class Processor
-    def initialize(input:, output:, adjudicator: LoadAdjudicator.new)
+    def initialize(input:, output:, velocity_ledger: VelocityLedger.new)
       @input = input
       @output = output
-      @adjudicator = adjudicator
+      @velocity_ledger = velocity_ledger
     end
 
     def run
       each_attempt do |attempt|
-        result = @adjudicator.process(attempt)
+        result = @velocity_ledger.process(attempt)
+
         write_result(result)
       end
     end

@@ -8,19 +8,32 @@ module FundLoad
 
   # Maintains customer velocity information for daily/weekly limits.
   class VelocityLedger
-    def initialize
+    def initialize(prime_registry: PrimeIdRegistry.new)
       @daily_activity = DailyActivity.new
       @weekly_activity = WeeklyActivity.new
+      @prime_registry = prime_registry
     end
 
-    def can_accept?(attempt)
+    def process(attempt)
+      accepted = accept?(attempt)
+      record_acceptance!(attempt) if accepted
+
+      { id: attempt.id, customer_id: attempt.customer_id, accepted: accepted }
+    end
+
+    private
+
+    def accept?(attempt)
+      return false if @prime_registry.blocked?(attempt)
+
       @daily_activity.can_accept?(attempt) &&
         @weekly_activity.can_accept?(attempt)
     end
 
-    def record!(attempt)
+    def record_acceptance!(attempt)
       @daily_activity.record!(attempt)
       @weekly_activity.record!(attempt)
+      @prime_registry.record!(attempt)
     end
   end
 end
