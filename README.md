@@ -27,3 +27,11 @@ RSpec is used for the test suite. Install dependencies and execute the specs wit
 bundle install
 bundle exec rspec
 ```
+
+## Linting
+
+RuboCop enforces the Ruby style rules for this project:
+
+```bash
+bundle exec rubocop
+```
