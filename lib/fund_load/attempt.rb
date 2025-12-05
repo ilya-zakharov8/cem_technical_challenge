@@ -5,6 +5,8 @@ require 'date'
 module FundLoad
   # Domain object representing a single load attempt.
   class Attempt
+    MONDAY_MULTIPLIER = 2
+
     attr_reader :id, :customer_id, :amount, :time, :date
 
     def initialize(id:, customer_id:, amount:, time:)
@@ -18,6 +20,12 @@ module FundLoad
 
     def monday?
       @time.wday == 1
+    end
+
+    def effective_amount
+      return @effective_amount if defined?(@effective_amount)
+
+      @effective_amount = monday? ? @amount * MONDAY_MULTIPLIER : @amount
     end
 
     def prime_id?

@@ -9,19 +9,20 @@ RSpec.describe FundLoad::VelocityLedger::WeeklyActivity do
 
   describe '#can_accept?' do
     it 'rejects attempts that would exceed the weekly total' do
-      attempt = build_attempt(id: 1, amount: 10, timestamp: '2000-01-03T00:00:00Z')
-      activity.record!(attempt, BigDecimal('45'))
+      recorded_attempt = build_attempt(id: 1, amount: 45, timestamp: '2000-01-04T00:00:00Z')
+      activity.record!(recorded_attempt)
+      exceeding_attempt = build_attempt(id: 2, amount: 6, timestamp: '2000-01-05T00:00:00Z')
 
-      expect(activity.can_accept?(attempt, BigDecimal('6'))).to eq(false)
+      expect(activity.can_accept?(exceeding_attempt)).to eq(false)
     end
 
     it 'tracks weekly totals per-customer and per-week' do
-      first_week = build_attempt(id: 1, amount: 10, timestamp: '2000-01-03T00:00:00Z')
-      following_week = build_attempt(id: 2, amount: 10, timestamp: '2000-01-10T00:00:00Z')
+      first_week = build_attempt(id: 1, amount: 40, timestamp: '2000-01-04T00:00:00Z')
+      following_week = build_attempt(id: 2, amount: 20, timestamp: '2000-01-11T00:00:00Z')
 
-      activity.record!(first_week, BigDecimal('40'))
+      activity.record!(first_week)
 
-      expect(activity.can_accept?(following_week, BigDecimal('20'))).to eq(true)
+      expect(activity.can_accept?(following_week)).to eq(true)
     end
   end
 end

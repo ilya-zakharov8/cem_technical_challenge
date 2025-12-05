@@ -9,22 +9,21 @@ module FundLoad
     end
 
     def process(attempt)
-      effective_amount = @ledger.effective_amount_for(attempt)
-      accepted = accept?(attempt, effective_amount)
-      record_acceptance!(attempt, effective_amount) if accepted
+      accepted = accept?(attempt)
+      record_acceptance!(attempt) if accepted
       build_result(attempt, accepted)
     end
 
     private
 
-    def accept?(attempt, effective_amount)
+    def accept?(attempt)
       return false if @prime_registry.blocked?(attempt)
 
-      @ledger.can_accept?(attempt, effective_amount)
+      @ledger.can_accept?(attempt)
     end
 
-    def record_acceptance!(attempt, effective_amount)
-      @ledger.record!(attempt, effective_amount)
+    def record_acceptance!(attempt)
+      @ledger.record!(attempt)
       @prime_registry.record!(attempt)
     end
 

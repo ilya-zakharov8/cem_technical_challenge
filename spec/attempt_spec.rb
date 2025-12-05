@@ -16,6 +16,27 @@ RSpec.describe FundLoad::Attempt do
     end
   end
 
+  describe '#effective_amount' do
+    it 'doubles the amount on Mondays and leaves other days unchanged' do
+      monday_attempt = described_class.new(
+        id: '1',
+        customer_id: '2',
+        amount: BigDecimal('10.00'),
+        time: Time.parse('2000-01-03T10:00:00Z')
+      )
+
+      tuesday_attempt = described_class.new(
+        id: '2',
+        customer_id: '3',
+        amount: BigDecimal('10.00'),
+        time: Time.parse('2000-01-04T10:00:00Z')
+      )
+
+      expect(monday_attempt.effective_amount).to eq(BigDecimal('20.00'))
+      expect(tuesday_attempt.effective_amount).to eq(BigDecimal('10.00'))
+    end
+  end
+
   describe '#prime_id?' do
     it 'returns true for prime ids and false otherwise' do
       prime_attempt = described_class.new(
