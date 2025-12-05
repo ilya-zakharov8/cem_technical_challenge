@@ -3,6 +3,9 @@
 require 'bigdecimal'
 
 module FundLoad
+  require_relative 'velocity_ledger/daily_activity'
+  require_relative 'velocity_ledger/weekly_activity'
+
   # Maintains customer velocity information for daily/weekly limits.
   class VelocityLedger
     DAILY_LIMIT = BigDecimal('5000')
@@ -16,12 +19,9 @@ module FundLoad
       daily_count_limit: DAILY_COUNT_LIMIT,
       monday_multiplier: MONDAY_MULTIPLIER
     )
-      @daily_limit = daily_limit
-      @weekly_limit = weekly_limit
-      @daily_count_limit = daily_count_limit
       @monday_multiplier = monday_multiplier
-      @daily_activity = Hash.new { |hash, key| hash[key] = { amount: BigDecimal('0'), count: 0 } }
-      @weekly_activity = Hash.new { |hash, key| hash[key] = BigDecimal('0') }
+      @daily_activity = DailyActivity.new(limit: daily_limit, count_limit: daily_count_limit)
+      @weekly_activity = WeeklyActivity.new(limit: weekly_limit)
     end
 
     def effective_amount_for(attempt)
@@ -31,35 +31,13 @@ module FundLoad
     # Assumption: only successful loads count toward the "maximum of 3 load attempts per day" limit,
     # because counting declined loads would permanently lock a customer regardless of outcome.
     def can_accept?(attempt, effective_amount)
-      daily_key = day_key(attempt)
-      weekly_key = week_key(attempt)
-      daily_totals = @daily_activity[daily_key]
-
-      return false if daily_totals[:count] >= @daily_count_limit
-      return false if daily_totals[:amount] + effective_amount > @daily_limit
-      return false if @weekly_activity[weekly_key] + effective_amount > @weekly_limit
-
-      true
+      @daily_activity.can_accept?(attempt, effective_amount) &&
+        @weekly_activity.can_accept?(attempt, effective_amount)
     end
 
     def record!(attempt, effective_amount)
-      daily_key = day_key(attempt)
-      weekly_key = week_key(attempt)
-      daily_totals = @daily_activity[daily_key]
-
-      daily_totals[:count] += 1
-      daily_totals[:amount] += effective_amount
-      @weekly_activity[weekly_key] += effective_amount
-    end
-
-    private
-
-    def day_key(attempt)
-      [attempt.customer_id, attempt.date]
-    end
-
-    def week_key(attempt)
-      [attempt.customer_id, attempt.date.cwyear, attempt.date.cweek]
+      @daily_activity.record!(attempt, effective_amount)
+      @weekly_activity.record!(attempt, effective_amount)
     end
   end
 end
