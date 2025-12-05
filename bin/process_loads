@@ -1,0 +1,13 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/fund_load_processor'
+
+input_path = ARGV[0] || 'input.txt'
+output_path = ARGV[1] || 'output.txt'
+
+File.open(input_path, 'r') do |input|
+  File.open(output_path, 'w') do |output|
+    FundLoad::Processor.new(input: input, output: output).run
+  end
+end
