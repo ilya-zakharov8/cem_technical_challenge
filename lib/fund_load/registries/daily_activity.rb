@@ -1,15 +1,17 @@
 # frozen_string_literal: true
 
 require 'bigdecimal'
+require_relative 'base_registry'
 
 module FundLoad
   module Registries
     # Tracks per-day amount and count totals for each customer.
-    class DailyActivity
+    class DailyActivity < BaseRegistry
       DAILY_LIMIT = BigDecimal('5000')
       DAILY_COUNT_LIMIT = 3
 
       def initialize(limit: DAILY_LIMIT, count_limit: DAILY_COUNT_LIMIT)
+        super()
         @limit = limit
         @count_limit = count_limit
         @activity = Hash.new { |hash, key| hash[key] = { amount: BigDecimal('0'), count: 0 } }

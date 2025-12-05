@@ -5,27 +5,35 @@ require 'spec_helper'
 RSpec.describe FundLoad::Registries::PrimeIdRegistry do
   subject(:registry) { described_class.new }
 
-  describe '#blocked?' do
-    it 'blocks prime attempts whose amount exceeds the threshold' do
+  describe '#can_accept?' do
+    it 'rejects prime attempts whose amount exceeds the threshold' do
       attempt = build_attempt(id: 2, amount: 10_000, timestamp: '2000-01-04T00:00:00Z')
 
-      expect(registry).to be_blocked(attempt)
+      expect(registry.can_accept?(attempt)).to be(false)
     end
 
-    it 'blocks the second prime load on the same day' do
+    it 'rejects the second prime load on the same day' do
       first = build_attempt(id: 2, amount: 100, timestamp: '2000-01-04T00:00:00Z')
       second = build_attempt(id: 3, amount: 100, timestamp: '2000-01-04T01:00:00Z')
 
-      expect(registry).not_to be_blocked(first)
+      expect(registry.can_accept?(first)).to be(true)
       registry.record!(first)
 
-      expect(registry).to be_blocked(second)
+      expect(registry.can_accept?(second)).to be(false)
     end
 
-    it 'ignores non-prime attempts entirely' do
+    it 'allows non-prime attempts' do
       attempt = build_attempt(id: 4, amount: 100, timestamp: '2000-01-04T00:00:00Z')
 
-      expect(registry).not_to be_blocked(attempt)
+      expect(registry.can_accept?(attempt)).to be(true)
+    end
+  end
+
+  describe '#blocked?' do
+    it 'returns the opposite response to can_accept?' do
+      attempt = build_attempt(id: 5, amount: 100, timestamp: '2000-01-04T00:00:00Z')
+
+      expect(registry.blocked?(attempt)).to eq(!registry.can_accept?(attempt))
     end
   end
 
@@ -35,7 +43,7 @@ RSpec.describe FundLoad::Registries::PrimeIdRegistry do
 
       registry.record!(attempt)
 
-      expect(registry).not_to be_blocked(attempt)
+      expect(registry.can_accept?(attempt)).to be(true)
     end
   end
 end

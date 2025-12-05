@@ -1,14 +1,16 @@
 # frozen_string_literal: true
 
 require 'bigdecimal'
+require_relative 'base_registry'
 
 module FundLoad
   module Registries
     # Tracks per-week amount totals for each customer.
-    class WeeklyActivity
+    class WeeklyActivity < BaseRegistry
       WEEKLY_LIMIT = BigDecimal('20000')
 
       def initialize(limit: WEEKLY_LIMIT)
+        super()
         @limit = limit
         @activity = Hash.new { |hash, key| hash[key] = BigDecimal('0') }
       end

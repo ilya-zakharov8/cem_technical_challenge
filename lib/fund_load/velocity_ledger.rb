@@ -9,9 +9,11 @@ module FundLoad
   # Maintains customer velocity information for daily/weekly limits.
   class VelocityLedger
     def initialize
-      @daily_activity = Registries::DailyActivity.new
-      @weekly_activity = Registries::WeeklyActivity.new
-      @prime_registry = Registries::PrimeIdRegistry.new
+      @registries = [
+        Registries::PrimeIdRegistry.new,
+        Registries::DailyActivity.new,
+        Registries::WeeklyActivity.new
+      ]
     end
 
     def process(attempt)
@@ -24,16 +26,15 @@ module FundLoad
     private
 
     def accept?(attempt)
-      return false if @prime_registry.blocked?(attempt)
-
-      @daily_activity.can_accept?(attempt) &&
-        @weekly_activity.can_accept?(attempt)
+      @registries.all? do |registry|
+        registry.can_accept?(attempt)
+      end
     end
 
     def record_acceptance!(attempt)
-      @daily_activity.record!(attempt)
-      @weekly_activity.record!(attempt)
-      @prime_registry.record!(attempt)
+      @registries.each do |registry|
+        registry.record!(attempt)
+      end
     end
   end
 end
