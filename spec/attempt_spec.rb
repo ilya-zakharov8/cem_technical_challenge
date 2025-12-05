@@ -14,6 +14,17 @@ RSpec.describe FundLoad::Attempt do
 
       expect(attempt).to be_monday
     end
+
+    it 'returns false for attempts on other weekdays' do
+      attempt = described_class.new(
+        id: '1',
+        customer_id: '2',
+        amount: BigDecimal('10.00'),
+        time: Time.parse('2000-01-04T10:00:00Z')
+      )
+
+      expect(attempt).not_to be_monday
+    end
   end
 
   describe '#effective_amount' do

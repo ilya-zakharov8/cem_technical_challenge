@@ -21,5 +21,21 @@ RSpec.describe FundLoad::PrimeIdRegistry do
 
       expect(registry).to be_blocked(second)
     end
+
+    it 'ignores non-prime attempts entirely' do
+      attempt = build_attempt(id: 4, amount: 100, timestamp: '2000-01-04T00:00:00Z')
+
+      expect(registry).not_to be_blocked(attempt)
+    end
+  end
+
+  describe '#record!' do
+    it 'does not mark usage for non-prime attempts' do
+      attempt = build_attempt(id: 4, amount: 100, timestamp: '2000-01-04T00:00:00Z')
+
+      registry.record!(attempt)
+
+      expect(registry).not_to be_blocked(attempt)
+    end
   end
 end

@@ -16,4 +16,16 @@ RSpec.describe FundLoad::LoadAttempt do
       expect(attempt.date).to eq(Date.new(2000, 1, 4))
     end
   end
+
+  describe '.normalize_amount' do
+    it 'strips currency symbols and commas prior to conversion' do
+      normalized = described_class.normalize_amount('$USD1,234.56')
+
+      expect(normalized).to eq('1234.56')
+    end
+
+    it 'raises an error when no digits remain after cleaning' do
+      expect { described_class.normalize_amount('USD$') }.to raise_error(ArgumentError)
+    end
+  end
 end
