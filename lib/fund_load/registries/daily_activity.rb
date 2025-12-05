@@ -3,7 +3,7 @@
 require 'bigdecimal'
 
 module FundLoad
-  class VelocityLedger
+  module Registries
     # Tracks per-day amount and count totals for each customer.
     class DailyActivity
       DAILY_LIMIT = BigDecimal('5000')

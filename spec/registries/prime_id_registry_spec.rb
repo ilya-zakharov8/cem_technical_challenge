@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe FundLoad::PrimeIdRegistry do
+RSpec.describe FundLoad::Registries::PrimeIdRegistry do
   subject(:registry) { described_class.new }
 
   describe '#blocked?' do

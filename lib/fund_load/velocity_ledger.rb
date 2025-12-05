@@ -3,15 +3,15 @@
 require 'bigdecimal'
 
 module FundLoad
-  require_relative 'velocity_ledger/daily_activity'
-  require_relative 'velocity_ledger/weekly_activity'
+  require_relative 'registries/daily_activity'
+  require_relative 'registries/weekly_activity'
 
   # Maintains customer velocity information for daily/weekly limits.
   class VelocityLedger
-    def initialize(prime_registry: PrimeIdRegistry.new)
-      @daily_activity = DailyActivity.new
-      @weekly_activity = WeeklyActivity.new
-      @prime_registry = prime_registry
+    def initialize
+      @daily_activity = Registries::DailyActivity.new
+      @weekly_activity = Registries::WeeklyActivity.new
+      @prime_registry = Registries::PrimeIdRegistry.new
     end
 
     def process(attempt)

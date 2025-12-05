@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe FundLoad::VelocityLedger::WeeklyActivity do
+RSpec.describe FundLoad::Registries::WeeklyActivity do
   subject(:activity) { described_class.new(limit: limit) }
 
   let(:limit) { BigDecimal('50') }

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe FundLoad::VelocityLedger::DailyActivity do
+RSpec.describe FundLoad::Registries::DailyActivity do
   subject(:activity) { described_class.new(limit: limit, count_limit: count_limit) }
 
   let(:limit) { BigDecimal('15') }
